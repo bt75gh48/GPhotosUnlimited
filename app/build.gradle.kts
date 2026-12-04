@@ -3,12 +3,12 @@ plugins {
 }
 
 android {
-    namespace = "com.rev4n.unlimitedphotos"
+    namespace = "com.unlimitedphotos"
     compileSdk = 37
     buildToolsVersion = "37.0.0"
 
     defaultConfig {
-        applicationId = "com.rev4n.unlimitedphotos"
+        applicationId = "com.unlimitedphotos"
         minSdk = 26
         targetSdk = 37
         versionCode = 1

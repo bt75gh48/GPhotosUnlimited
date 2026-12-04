@@ -1,13 +1,7 @@
-name: Android CI
+name: Build classes.dex
 
 on:
   workflow_dispatch:
-  push:
-    branches: main
-    paths-ignore: '**.md'
-  pull_request:
-    branches: main
-    paths-ignore: '**.md'
 
 jobs:
   build:

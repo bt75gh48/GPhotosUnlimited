@@ -1,33 +1,45 @@
-package com.rev4n.unlimitedphotos;
+package com.unlimitedphotos;
 
 import android.os.Build;
 import android.util.Log;
 
 import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 
 /**
  * Minimal in-framework hook for spoofing a 2016 Pixel XL (marlin) inside Google Photos.
  */
-public final class EntryPoint {
+public final class PixelXLSpoof {
 
     private static final String TAG = "GPhotosSpoof";
     private static final String PHOTOS_PACKAGE = "com.google.android.apps.photos";
+    private static final String PROP_SPOOF_ENABLED = "persist.sys.unlimitedphotos.spoof";
 
     private static volatile boolean sIsPhotos = false;
 
-    private EntryPoint() {
+    private PixelXLSpoof() {
     }
 
     /**
      * Called from ActivityThread.handleBindApplication() with the binding process name.
      */
     public static void init(String processName) {
-        if (!PHOTOS_PACKAGE.equals(processName)) {
+        if (!PHOTOS_PACKAGE.equals(processName) || !isSpoofEnabled()) {
             return;
         }
         sIsPhotos = true;
         spoofBuild();
+    }
+
+    private static boolean isSpoofEnabled() {
+        try {
+            Class<?> sp = Class.forName("android.os.SystemProperties");
+            Method getBoolean = sp.getMethod("getBoolean", String.class, boolean.class);
+            return Boolean.TRUE.equals(getBoolean.invoke(null, PROP_SPOOF_ENABLED, true));
+        } catch (Throwable e) {
+            return true;
+        }
     }
 
     /**
