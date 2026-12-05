@@ -5,18 +5,7 @@ plugins {
 android {
     namespace = "com.rev4n.unlimitedphotos"
     compileSdk = 37
-    ndkVersion = "30.0.16248370"
     buildToolsVersion = "37.0.0"
-
-    buildFeatures {
-        prefab = true
-    }
-
-    packaging {
-        jniLibs {
-            excludes += "**/liblog.so"
-        }
-    }
 
     defaultConfig {
         applicationId = "com.rev4n.unlimitedphotos"
@@ -24,24 +13,6 @@ android {
         targetSdk = 37
         versionCode = 1
         versionName = "1.0"
-
-        ndk {
-            abiFilters += "armeabi-v7a"
-            abiFilters += "arm64-v8a"
-        }
-
-        externalNativeBuild {
-            cmake {
-                arguments += "-DANDROID_STL=none"
-                arguments += "-DCMAKE_BUILD_TYPE=Release"
-
-                cppFlags += "-std=c++23"
-                cppFlags += "-fno-exceptions"
-                cppFlags += "-fno-rtti"
-                cppFlags += "-fvisibility=hidden"
-                cppFlags += "-fvisibility-inlines-hidden"
-            }
-        }
     }
 
     buildTypes {
@@ -56,45 +27,15 @@ android {
         sourceCompatibility = JavaVersion.VERSION_21
         targetCompatibility = JavaVersion.VERSION_21
     }
-
-    externalNativeBuild {
-        cmake {
-            path = file("src/main/cpp/CMakeLists.txt")
-            version = "3.22.1"
-        }
-    }
 }
 
-dependencies {
-    implementation("org.lsposed.libcxx:libcxx-full:30.0.16248370")
-    implementation("org.lsposed.hiddenapibypass:hiddenapibypass:6.2")
-}
-
-tasks.register("copyFiles") {
-    val moduleFolder = project.rootDir.resolve("module")
-    val dexFile = project.layout.buildDirectory.get().asFile.resolve("intermediates/dex/release/minifyReleaseWithR8/classes.dex")
-    val soDir = project.layout.buildDirectory.get().asFile.resolve("intermediates/stripped_native_libs/release/stripReleaseDebugSymbols/out/lib")
-
-    doLast {
-        dexFile.copyTo(moduleFolder.resolve("classes.dex"), overwrite = true)
-
-        soDir.walk().filter { it.isFile && it.extension == "so" }.forEach { soFile ->
-            val abiFolder = soFile.parentFile.name
-            val destination = moduleFolder.resolve("zygisk/$abiFolder.so")
-            soFile.copyTo(destination, overwrite = true)
-        }
-    }
-}
-
-tasks.register<Zip>("zip") {
-    dependsOn("copyFiles")
-
-    archiveFileName.set("GPhotosUnlimited.zip")
-    destinationDirectory.set(project.rootDir.resolve("out"))
-
-    from(project.rootDir.resolve("module"))
+tasks.register<Copy>("copyDex") {
+    from(layout.buildDirectory.file("intermediates/dex/release/minifyReleaseWithR8/classes.dex"))
+    into(rootProject.layout.projectDirectory.dir("out"))
 }
 
 afterEvaluate {
-    tasks["assembleRelease"].finalizedBy("copyFiles", "zip")
+    tasks.named("assembleRelease").configure {
+        finalizedBy("copyDex")
+    }
 }

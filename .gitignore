@@ -1,7 +1,5 @@
 *.iml
-.cxx
 .DS_Store
-.externalNativeBuild
 .gradle
 .idea/assetWizardSettings.xml
 .idea/caches
@@ -11,7 +9,5 @@
 .idea/workspace.xml
 build/
 local.properties
-module/classes.dex
-module/fgp.json
-module/zygisk/
 out/
+framework/
