@@ -7,6 +7,8 @@ jobs:
   build:
 
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
 
     steps:
     - name: Check out
@@ -24,9 +26,16 @@ jobs:
     - name: Build DEX with Gradle
       run: ./gradlew --warning-mode all assembleRelease
 
-    - name: Upload classes.dex artifact
-      uses: actions/upload-artifact@v7
-      with:
-        name: GPhotosUnlimited-dex-#${{ github.run_number }}
-        path: 'out/classes.dex'
-        compression-level: 9
+    - name: Commit and push classes.dex to repo
+      run: |
+        mkdir -p GPhotosUnlimitedDex
+        cp out/classes.dex GPhotosUnlimitedDex/classes.dex
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git add GPhotosUnlimitedDex/classes.dex
+        if git diff --cached --quiet; then
+          echo "No changes to GPhotosUnlimitedDex/classes.dex"
+        else
+          git commit -m "Update GPhotosUnlimitedDex/classes.dex (#${{ github.run_number }})"
+          git push
+        fi
